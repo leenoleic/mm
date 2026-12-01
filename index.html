@@ -1,0 +1,919 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>P Calc</title>
+
+<style>
+:root {
+  --bg:#f3f4f6;
+  --card:#fff;
+  --ink:#171717;
+  --muted:#6b7280;
+  --line:#e5e7eb;
+  --dark:#111827;
+  --blue:#1d4ed8;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  padding:24px 14px 40px;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:13px;
+  line-height:1.45;
+}
+
+.wrap { max-width:980px; margin:auto; }
+
+header { margin-bottom:22px; }
+
+h1 {
+  margin:6px 0 4px;
+  font-size:clamp(22px,3.5vw,29px);
+  letter-spacing:-.6px;
+}
+
+.panel {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:17px;
+  margin-bottom:13px;
+}
+
+.panel h2 {
+  margin:0 0 13px;
+  font-size:15px;
+}
+
+.inputs {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+
+label {
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+
+.input-wrap {
+  display:flex;
+  align-items:center;
+  border:1px solid #d1d5db;
+  border-radius:10px;
+  overflow:hidden;
+  background:white;
+}
+
+.prefix {
+  padding:0 11px;
+  color:var(--muted);
+  font-weight:700;
+  background:#f9fafb;
+  border-right:1px solid var(--line);
+  height:44px;
+  display:flex;
+  align-items:center;
+}
+
+.input-wrap input {
+  display:block;
+  min-width:0;
+  width:100%;
+  height:44px;
+  border:0;
+  outline:0;
+  padding:10px 12px;
+  font-size:14px;
+  color:var(--ink);
+  background:#fff;
+}
+
+input:focus {
+  box-shadow:inset 0 0 0 2px #93c5fd;
+}
+
+.hint {
+  margin-top:5px;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.options-row {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:15px;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+
+.toggle-label {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:700;
+}
+
+.toggle-label input {
+  position:absolute;
+  opacity:0;
+  width:1px;
+  height:1px;
+}
+
+.switch {
+  position:relative;
+  width:34px;
+  height:19px;
+  border-radius:999px;
+  background:#9ca3af;
+  transition:background .2s;
+  flex:none;
+}
+
+.switch:after {
+  content:"";
+  position:absolute;
+  width:15px;
+  height:15px;
+  top:2px;
+  left:2px;
+  border-radius:50%;
+  background:white;
+  transition:transform .2s;
+}
+
+.toggle-label input:checked + .switch {
+  background:#166534;
+}
+
+.toggle-label input:checked + .switch:after {
+  transform:translateX(15px);
+}
+
+.toggle-label input:focus-visible + .switch {
+  outline:2px solid #2563eb;
+  outline-offset:2px;
+}
+
+/* PROFIT SUMMARY */
+
+.profit-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-top:15px;
+}
+
+.profit-metric {
+  min-width:0;
+  padding:12px;
+  background:#f9fafb;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+
+.profit-metric span {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:700;
+}
+
+.profit-metric strong {
+  display:block;
+  margin:4px 0 2px;
+  font-size:18px;
+  overflow-wrap:anywhere;
+}
+
+.profit-metric small {
+  color:var(--muted);
+  font-size:10px;
+}
+
+.inputs > div:first-child .input-wrap {
+  border-color:#9ca3af;
+  box-shadow:0 0 0 1px #e5e7eb;
+}
+
+/* MARKUP CARDS */
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:14px;
+}
+
+.section-head h2 { margin:0; }
+
+.section-head p {
+  margin:4px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.rate-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+
+.rate-card {
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:13px;
+  background:#fff;
+  min-width:0;
+}
+
+.rate-card.featured {
+  border:2px solid var(--dark);
+  padding:12px;
+  background:#fafafa;
+}
+
+.rate-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  margin-bottom:10px;
+}
+
+.bubble {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:5px 10px;
+  border-radius:999px;
+  background:#f3f4f6;
+  color:#374151;
+  font-size:12px;
+  font-weight:700;
+}
+
+.featured .bubble {
+  background:var(--dark);
+  color:white;
+}
+
+.recommended {
+  color:var(--muted);
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+}
+
+.price {
+  font-size:clamp(16px,2vw,20px);
+  font-weight:800;
+  letter-spacing:-.3px;
+  white-space:nowrap;
+}
+
+.base-note {
+  color:var(--muted);
+  font-size:10px;
+  margin:4px 0 9px;
+}
+
+/* BUTTONS */
+
+button {
+  cursor:pointer;
+  border:0;
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:11px;
+  font-weight:700;
+  transition:transform .08s,opacity .15s;
+}
+
+button:active { transform:scale(.98); }
+
+.copy-price {
+  width:100%;
+  background:#f3f4f6;
+  color:#111827;
+}
+
+.copy-price:hover { background:#e5e7eb; }
+
+button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+/* TEMPLATES */
+
+.template-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+}
+
+.template-btn {
+  background:var(--dark);
+  color:white;
+  padding:11px 14px;
+}
+
+.template-btn.secondary {
+  background:#e5e7eb;
+  color:#111827;
+}
+
+.template-text {
+  margin-top:13px;
+  padding:13px;
+  background:#f9fafb;
+  border:1px dashed #d1d5db;
+  border-radius:10px;
+  font-size:13px;
+  line-height:1.55;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.faq-link {
+  color:var(--blue);
+  text-decoration:none;
+  font-weight:700;
+}
+
+.faq-link:hover { text-decoration:underline; }
+
+.note {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+  margin:14px 0 0;
+}
+
+/* COPY NOTIFICATION */
+
+.toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  opacity:0;
+  background:#111827;
+  color:white;
+  padding:11px 16px;
+  border-radius:999px;
+  font-size:13px;
+  pointer-events:none;
+  transition:.2s;
+}
+
+.toast.show {
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:700px) {
+  .inputs { grid-template-columns:1fr; }
+  .rate-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .profit-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:400px) {
+  body { padding:20px 10px 40px; }
+  .panel { padding:15px; }
+  .rate-grid { gap:7px; }
+  .rate-card { padding:10px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header>
+  <h1>P Calc</h1>
+</header>
+
+<!-- PRICING INPUTS -->
+
+<section class="panel">
+
+  <h2>Pricing inputs</h2>
+
+  <div class="inputs">
+
+    <div>
+      <label for="selling">Selling price (₱)</label>
+      <div class="input-wrap">
+        <span class="prefix">₱</span>
+        <input id="selling" type="text"
+          inputmode="decimal"
+          placeholder="Enter selling price">
+      </div>
+      <div class="hint">
+        Enter selling price to calculate profit and margin
+      </div>
+    </div>
+
+    <div>
+      <label for="cost">Cost (₱)</label>
+      <div class="input-wrap">
+        <span class="prefix">₱</span>
+        <input id="cost" type="text"
+          inputmode="decimal"
+          placeholder="Enter cost">
+      </div>
+      <div class="hint">
+        Used as the markup calculation base
+      </div>
+    </div>
+
+    <div>
+      <label for="shipping">Shipping fee (₱)</label>
+      <div class="input-wrap">
+        <span class="prefix">₱</span>
+        <input id="shipping" type="text"
+          inputmode="decimal"
+          value="125">
+      </div>
+      <div class="hint">
+        Default is ₱125 — edit anytime
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROUNDING TOGGLE -->
+
+  <div class="options-row">
+
+    <label class="toggle-label" for="roundingToggle">
+      <input id="roundingToggle" type="checkbox" checked>
+      <span class="switch" aria-hidden="true"></span>
+      <span>Round up to the next ₱100</span>
+    </label>
+
+    <span class="hint" id="roundingStatus">
+      Rounding is ON
+    </span>
+
+  </div>
+
+  <!-- PROFIT CALCULATIONS -->
+
+  <div class="profit-grid">
+
+    <div class="profit-metric">
+      <span>Profit</span>
+      <strong id="profitAmount">—</strong>
+      <small>Selling price − Cost</small>
+    </div>
+
+    <div class="profit-metric">
+      <span>Profit margin</span>
+      <strong id="profitMargin">—</strong>
+      <small>Profit ÷ Selling price</small>
+    </div>
+
+    <div class="profit-metric">
+      <span>Markup on cost</span>
+      <strong id="actualMarkup">—</strong>
+      <small>Profit ÷ Cost</small>
+    </div>
+
+    <div class="profit-metric">
+      <span>RT</span>
+      <strong id="rtValue">—</strong>
+      <small>Selling price ÷ Cost</small>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- WITHOUT SHIPPING -->
+
+<section class="panel">
+
+  <div class="section-head">
+    <div>
+      <h2>Without shipping fee</h2>
+      <p>Cost × (1 + markup rate)</p>
+    </div>
+    <span class="bubble">Cost only</span>
+  </div>
+
+  <div class="rate-grid" id="withoutGrid"></div>
+
+</section>
+
+<!-- WITH SHIPPING -->
+
+<section class="panel">
+
+  <div class="section-head">
+    <div>
+      <h2>With shipping fee included</h2>
+      <p>(Cost + Shipping fee) × (1 + markup rate)</p>
+    </div>
+    <span class="bubble">Cost + shipping</span>
+  </div>
+
+  <div class="rate-grid" id="withGrid"></div>
+
+</section>
+
+<!-- COPY TEMPLATES -->
+
+<section class="panel">
+
+  <h2>Copy-ready templates</h2>
+
+  <div class="template-row">
+
+    <button class="template-btn"
+      onclick="copyText(orderText)">
+      Copy order-basis message
+    </button>
+
+    <button class="template-btn secondary"
+      onclick="copyText(faqUrl)">
+      Copy FAQ link
+    </button>
+
+    <button class="template-btn secondary"
+      onclick="copyText(orderText + '\n\n' + faqUrl)">
+      Copy message + FAQ
+    </button>
+
+  </div>
+
+  <div class="template-text" id="templatePreview"></div>
+
+  <p class="note">
+    FAQ:
+    <a class="faq-link"
+      href="https://promos.micronicsmarketing.com/faqs"
+      target="_blank"
+      rel="noopener">
+      promos.micronicsmarketing.com/faqs
+    </a>
+  </p>
+
+</section>
+
+<p class="note">
+  Profit = Selling price − Cost.
+  Profit margin = Profit ÷ Selling price.
+  Markup on cost = Profit ÷ Cost.
+  RT = Selling price ÷ Cost.
+  When rounding is ON, suggested prices round upward
+  to the next ₱100. When OFF, exact prices are shown.
+  Copy buttons copy numbers without peso signs.
+  This calculator runs in your browser; entered values
+  are not sent to a server.
+</p>
+
+</div>
+
+<div class="toast" id="toast">
+  Copied to clipboard
+</div>
+
+<script>
+
+// SETTINGS
+
+const rates = [8, 10, 11, 12, 15, 18, 25, 30];
+
+const orderText =
+  "Order basis 5-7 working days after half downpayment. No DP = Not placed order";
+
+const faqUrl =
+  "https://promos.micronicsmarketing.com/faqs";
+
+
+// NUMBER FORMATTING
+
+const money = value => Number(value).toLocaleString("en-PH", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2
+});
+
+const roundHundred = value =>
+  Math.ceil(value / 100) * 100;
+
+
+// INPUT PARSER
+
+function parseAmount(value) {
+  const cleaned = value.replace(/,/g, "").trim();
+
+  return cleaned === "" ? NaN : Number(cleaned);
+}
+
+
+// MARKUP CARD GENERATOR
+
+function makeCards(targetId, baseValue, shouldRound) {
+
+  const target = document.getElementById(targetId);
+
+  target.innerHTML = "";
+
+  rates.forEach(rate => {
+
+    const valid =
+      Number.isFinite(baseValue) && baseValue > 0;
+
+    const rawPrice = valid
+      ? baseValue * (1 + rate / 100)
+      : null;
+
+    const price = valid
+      ? (shouldRound ? roundHundred(rawPrice) : rawPrice)
+      : null;
+
+    const card = document.createElement("div");
+
+    card.className =
+      "rate-card" + (rate === 12 ? " featured" : "");
+
+    card.innerHTML = `
+      <div class="rate-top">
+        <span class="bubble">${rate}%</span>
+        ${rate === 12
+          ? '<span class="recommended">Highlight</span>'
+          : ''}
+      </div>
+
+      <div class="price">
+        ${price === null ? "—" : money(price)}
+      </div>
+
+      <div class="base-note">
+        ${valid
+          ? "Suggested selling price"
+          : "Enter a cost to calculate"}
+      </div>
+
+      <button class="copy-price" ${price === null ? "disabled" : ""}>
+        Copy price
+      </button>
+    `;
+
+    const button = card.querySelector("button");
+
+    if (price !== null) {
+      button.addEventListener("click", () =>
+        copyText(money(price))
+      );
+    }
+
+    target.appendChild(card);
+
+  });
+
+}
+
+
+// MAIN CALCULATOR
+
+function update() {
+
+  const costRaw =
+    document.getElementById("cost").value;
+
+  const shipRaw =
+    document.getElementById("shipping").value;
+
+  const sellingRaw =
+    document.getElementById("selling").value;
+
+  const cost = parseAmount(costRaw);
+
+  const shippingParsed = parseAmount(shipRaw);
+
+  const shipping = Number.isFinite(shippingParsed)
+    ? shippingParsed
+    : 0;
+
+  const selling = parseAmount(sellingRaw);
+
+
+  // ROUNDING
+
+  const shouldRound =
+    document.getElementById("roundingToggle").checked;
+
+  makeCards("withoutGrid", cost, shouldRound);
+
+  makeCards(
+    "withGrid",
+    Number.isFinite(cost) ? cost + shipping : NaN,
+    shouldRound
+  );
+
+  document.getElementById("roundingStatus").textContent =
+    shouldRound ? "Rounding is ON" : "Rounding is OFF";
+
+
+  // PROFIT METRICS
+
+  const profitAmount =
+    document.getElementById("profitAmount");
+
+  const profitMargin =
+    document.getElementById("profitMargin");
+
+  const actualMarkup =
+    document.getElementById("actualMarkup");
+
+  const rtValue =
+    document.getElementById("rtValue");
+
+
+  if (Number.isFinite(selling) && Number.isFinite(cost)) {
+
+    // PROFIT
+
+    const profit = selling - cost;
+
+    profitAmount.textContent =
+      (profit < 0 ? "−" : "") + money(Math.abs(profit));
+
+
+    // PROFIT MARGIN = PROFIT / SELLING PRICE
+
+    profitMargin.textContent =
+      selling !== 0
+        ? ((profit / selling) * 100).toFixed(2) + "%"
+        : "—";
+
+
+    // MARKUP = PROFIT / COST
+
+    actualMarkup.textContent =
+      cost !== 0
+        ? ((profit / cost) * 100).toFixed(2) + "%"
+        : "—";
+
+
+    // RT = SELLING PRICE / COST
+
+    rtValue.textContent =
+      cost !== 0
+        ? (selling / cost).toFixed(2) + "x"
+        : "—";
+
+  } else {
+
+    profitAmount.textContent = "—";
+    profitMargin.textContent = "—";
+    actualMarkup.textContent = "—";
+    rtValue.textContent = "—";
+
+  }
+
+}
+
+
+// COPY FUNCTION
+
+async function copyText(text) {
+
+  try {
+
+    if (navigator.clipboard && window.isSecureContext) {
+
+      await navigator.clipboard.writeText(text);
+
+    } else {
+
+      const area = document.createElement("textarea");
+
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+
+      document.body.appendChild(area);
+
+      area.select();
+
+      document.execCommand("copy");
+
+      area.remove();
+
+    }
+
+    showToast("Copied to clipboard");
+
+  } catch (error) {
+
+    showToast("Copy failed — please select and copy manually");
+
+  }
+
+}
+
+
+// TOAST NOTIFICATION
+
+let toastTimer;
+
+function showToast(message) {
+
+  const toast = document.getElementById("toast");
+
+  toast.textContent = message;
+
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() =>
+    toast.classList.remove("show"), 1800
+  );
+
+}
+
+
+// INPUT EVENTS
+
+document.querySelectorAll(
+  "#selling, #cost, #shipping"
+).forEach(input => {
+
+  input.addEventListener("input", update);
+
+  // ADD THOUSANDS SEPARATORS WHEN LEAVING FIELD
+
+  input.addEventListener("blur", () => {
+
+    const parsed = input.value.replace(/,/g, "").trim();
+
+    if (parsed !== "" && Number.isFinite(Number(parsed))) {
+
+      input.value = Number(parsed).toLocaleString("en-PH", {
+        maximumFractionDigits: 2
+      });
+
+    }
+
+  });
+
+  // REMOVE COMMAS WHILE EDITING
+
+  input.addEventListener("focus", () => {
+
+    input.value = input.value.replace(/,/g, "");
+
+  });
+
+});
+
+
+// ROUNDING TOGGLE
+
+document.getElementById("roundingToggle")
+  .addEventListener("change", update);
+
+
+// TEMPLATE PREVIEW
+
+document.getElementById("templatePreview").textContent =
+  orderText + "\n\n" + faqUrl;
+
+
+// INITIAL CALCULATION
+
+update();
+
+</script>
+
+</body>
+</html>
